@@ -55,7 +55,7 @@
     border-radius:6px;padding:7px 10px;font:inherit;font-size:16px;min-height:36px}
   @media(min-width:768px){input,select,textarea{font-size:14px}}
   textarea{min-height:72px;resize:vertical}
-  #descricao{min-height:120px;overflow-y:hidden}
+  #descricao{min-height:120px;overflow:hidden;resize:none;field-sizing:content}
   input:disabled,select:disabled,textarea:disabled{opacity:.75;cursor:default;color:var(--foreground)}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
   button{font:inherit;font-size:14px;font-weight:500;height:36px;padding:0 14px;border-radius:6px;border:1px solid transparent;cursor:pointer}
@@ -703,6 +703,7 @@ function setLocked(lock){$("#form").querySelectorAll("input,select,textarea").fo
 /* descrição cresce até mostrar o texto inteiro */
 function grow(e){if(!e)return;e.style.height="auto";e.style.height=(e.scrollHeight+2)+"px"}
 $("#descricao").addEventListener("input",ev=>grow(ev.target));
+window.addEventListener("resize",()=>{if($("#overlay").classList.contains("open"))grow($("#descricao"))});
 function clearForm(){
   sel=null;parentFor=null;loadedRev=null;dirty=false;$("#form").reset();setDec("em_analise");setLocked(false);
   document.querySelectorAll(".f.invalid").forEach(f=>f.classList.remove("invalid"));
@@ -738,7 +739,7 @@ function edit(id){
   $("#f-meta").textContent=a.join(" · ");
   renderHist(id);render();
   if(!$("#overlay").classList.contains("open"))openOv("#overlay",lock?"#close":"#titulo");
-  requestAnimationFrame(()=>grow($("#descricao")));
+  requestAnimationFrame(()=>grow($("#descricao")));setTimeout(()=>grow($("#descricao")),120);
 }
 function newComplement(pid){
   const p=byId(pid);if(!p)return;
