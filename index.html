@@ -43,7 +43,26 @@
   .stage-info strong{color:var(--foreground)}
 
   .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px}
-  @media(min-width:768px){.tiles{grid-template-columns:repeat(5,1fr)}}
+  @media(min-width:768px){.tiles{grid-template-columns:repeat(6,1fr)}}
+  .duv-box{margin-top:24px;border-top:1px solid var(--border);padding-top:16px}
+  .duv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .duv-new{margin-top:12px;display:grid;gap:12px;background:var(--muted);border-radius:8px;padding:12px}
+  .thread{margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:12px}
+  .thread.res{opacity:.85}
+  .thread-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted-foreground)}
+  .thread-h strong{color:var(--foreground);font-size:13px}
+  .dmsg{border-left:2px solid var(--secondary);padding:2px 0 2px 10px;margin-top:10px}
+  .dmsg.ti{border-left-color:var(--info)}
+  .dmsg.evt{border-left-color:transparent;font-style:italic;color:var(--muted-foreground);font-size:12px}
+  .dmsg .who{font-size:12px;color:var(--muted-foreground)}
+  .dmsg .txt{white-space:pre-wrap;margin-top:2px}
+  .thread-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .thread textarea{min-height:56px;margin-top:10px}
+  .c-duv{color:var(--warning);border-color:var(--warning);background:rgba(245,159,10,.12)}
+  .c-duvr{color:#8DB4F0;border-color:var(--info);background:rgba(26,95,199,.15)}
+  .btn-mini{height:28px;font-size:12px;padding:0 10px}
+  .duv-row{cursor:pointer}
+  .duv-row:hover td{background:var(--muted)}
   .tile{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;height:auto;display:block;width:100%}
   .tile:hover{border-color:var(--secondary)}
   .tile.on{border-color:var(--primary)}
@@ -254,6 +273,7 @@
   </section>
 
   <div class="banner" id="banner"></div>
+  <div class="callout link hidden" id="duv-news" role="status" style="margin-top:24px;cursor:pointer"></div>
 
   <section class="tiles" aria-label="Resumo">
     <button class="tile" data-f="">           <div class="label">Total</div><div class="n" id="t-all">0</div></button>
@@ -261,6 +281,7 @@
     <button class="tile" data-f="abrir_mao">  <div class="label">Abrimos mão</div><div class="n" id="t-mao">0</div></button>
     <button class="tile" data-f="em_analise"> <div class="label">Em análise</div><div class="n" id="t-ana">0</div></button>
     <button class="tile alert" data-f="pend"> <div class="label">Sem justificativa</div><div class="n" id="t-pend">0</div></button>
+    <button class="tile" data-f="duv">        <div class="label">Com dúvida</div><div class="n" id="t-duv">0</div></button>
   </section>
 
   <div class="toolbar">
@@ -276,6 +297,17 @@
       <div class="list" id="list"></div>
     </section>
   </div>
+
+  <section class="audit hidden" id="duv-admin" aria-label="Dúvidas abertas">
+    <div class="audit-head">
+      <div>
+        <div class="label">Visível só para administradores</div>
+        <h2>Dúvidas abertas</h2>
+      </div>
+      <div class="note" id="duv-admin-count" style="margin:0"></div>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>Requisito</th><th>Sobre</th><th>Aberta por</th><th>Última mensagem</th><th>Msgs</th><th>Situação</th></tr></thead><tbody id="duv-admin-body"></tbody></table></div>
+  </section>
 
   <section class="audit hidden" id="audit" aria-label="Auditoria">
     <div class="audit-head">
@@ -428,6 +460,30 @@
         <div id="hist-list"></div>
       </details>
     </form>
+    <section class="duv-box hidden" id="duv-box" aria-label="Dúvidas sobre este requisito">
+      <div class="duv-head">
+        <span class="label" style="color:var(--primary)">Dúvidas sobre este requisito</span>
+        <button type="button" class="btn-secondary btn-mini" id="duv-new-btn">Tenho uma dúvida</button>
+      </div>
+      <div class="callout warn hidden" id="duv-exists">
+        <div>Este requisito já tem uma conversa aberta. Se o assunto é o mesmo, continue nela para manter tudo junto.</div>
+        <div class="thread-act">
+          <button type="button" class="btn-secondary btn-mini" id="duv-go-open">Continuar a conversa aberta</button>
+          <button type="button" class="btn-ghost btn-mini" id="duv-force-new">Abrir outra mesmo assim</button>
+        </div>
+      </div>
+      <div class="duv-new hidden" id="duv-new">
+        <div class="f"><label class="label" for="duv-campo">Sobre qual ponto?</label><select id="duv-campo"></select></div>
+        <div class="f" data-k="duvtxt"><label class="label req" for="duv-texto">Sua dúvida</label>
+          <textarea id="duv-texto" placeholder="Escreva o que não ficou claro"></textarea>
+          <div class="err">Escreva a sua dúvida.</div></div>
+        <div class="thread-act">
+          <button type="button" class="btn-primary btn-mini" id="duv-send">Enviar dúvida</button>
+          <button type="button" class="btn-ghost btn-mini" id="duv-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div id="duv-list"></div>
+    </section>
   </div>
 </div>
 
@@ -516,6 +572,7 @@ const LABELS={titulo:"Requisito",categoria:"Categoria",origem:"Origem",descricao
   validacao:"Validação",comentario:"Comentário"};
 const $=s=>document.querySelector(s);
 let sb=null,me={email:"",papel:null},rows=[],revs=[],ctrl=null,pessoas={},acessos=[];
+let duvidas=[],duvMsgs=[],duvLidas={},duvOk=true;
 let sel=null,parentFor=null,tileF="",dirty=false,loadedRev=null,discardArmed=0,auditTab="atv",channel=null,pollT=null;
 
 function fill(id,arr){const s=$(id);arr.forEach(v=>{const o=document.createElement("option");o.textContent=v;s.appendChild(o)})}
@@ -559,16 +616,23 @@ async function loadCtrl(){const {data,error}=await sb.from("levantamento").selec
   ctrl=data?{status:data.status,responsavelNome:data.responsavel_nome,observacao:data.observacao,finalizadoEm:ms(data.finalizado_em),finalizadoPor:data.finalizado_por}:null}
 async function loadPessoas(){const {data,error}=await sb.from("participantes").select("email,nome,papel,ativo");if(error)throw error;pessoas={};data.forEach(p=>pessoas[p.email]=p)}
 async function loadAcessos(){if(!isAdmin())return;const {data,error}=await sb.from("acessos").select("*").order("em",{ascending:false}).limit(5000);if(!error)acessos=data}
+async function loadDuv(){
+  try{
+    const [a,b,c]=await Promise.all([sb.from("duvidas").select("*").order("id"),sb.from("duvida_mensagens").select("*").order("id"),sb.from("duvida_leituras").select("*")]);
+    if(a.error||b.error){duvOk=false;return}
+    duvOk=true;duvidas=a.data||[];duvMsgs=b.data||[];duvLidas={};(c.data||[]).forEach(l=>{if(l.email===me.email)duvLidas[l.duvida_id]=ms(l.lido_em)});
+  }catch(e){duvOk=false}
+}
 async function refreshAll(){
-  try{await Promise.all([loadReqs(),loadRevs(),loadCtrl(),loadPessoas(),loadAcessos()]);banner("");afterData()}
+  try{await Promise.all([loadReqs(),loadRevs(),loadCtrl(),loadPessoas(),loadAcessos(),loadDuv()]);banner("");afterData()}
   catch(e){banner("Não foi possível carregar os dados: "+errMsg(e))}
 }
 function afterData(){
-  render();renderAudit();
+  render();renderAudit();renderDuvAdmin();renderDuvNews();
   if(sel&&$("#overlay").classList.contains("open")){
     const r=byId(sel);
     if(!r){toast("Este requisito foi excluído por outra pessoa.");closeModal();return}
-    renderHist(sel);
+    renderHist(sel);renderDuv(sel);
     if(!finalized()&&loadedRev!==null&&r.rev!==loadedRev&&!$("#f-lock").textContent){
       const c=$("#f-conflict");c.textContent="Atenção: "+who(r.atualizadoPor)+" salvou este requisito ("+rv(r.rev)+") enquanto você estava com ele aberto. Se você salvar agora, o banco vai recusar para não sobrescrever. Copie o que escreveu, feche e abra de novo.";c.classList.remove("hidden");
     }
@@ -583,6 +647,8 @@ function startLive(){
       .on("postgres_changes",{event:"*",schema:"public",table:"requisitos"},scheduleRefresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"revisoes"},scheduleRefresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"levantamento"},scheduleRefresh)
+      .on("postgres_changes",{event:"*",schema:"public",table:"duvidas"},scheduleRefresh)
+      .on("postgres_changes",{event:"*",schema:"public",table:"duvida_mensagens"},scheduleRefresh)
       .subscribe();
   }catch(e){}
   clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)refreshAll()},60000);
@@ -620,6 +686,9 @@ function card(r){
   top.append(c,rvv,ch,v);
   if(r.complementoDe){const p=byId(r.complementoDe);const k=document.createElement("span");k.className="chip c-obr";k.textContent="Complementa "+(p?p.codigo:"requisito excluído");top.appendChild(k)}
   if(finalized()){const l=document.createElement("span");l.className="chip c-ok";l.textContent="Bloqueado";top.appendChild(l)}
+  const dAb=duvAbertas(r.id);
+  if(dAb.length){const dc=document.createElement("span");const aguard=dAb.some(d=>d.status==="aguardando_ti");
+    dc.className="chip "+(aguard?"c-duv":"c-duvr");dc.textContent=(aguard?"Dúvida aberta":"Dúvida respondida")+(dAb.length>1?" ("+dAb.length+")":"");top.appendChild(dc)}
   const cat=document.createElement("span");cat.className="code";cat.textContent="· "+(r.categoria||"");top.appendChild(cat);
   const h=document.createElement("h3");h.textContent=r.titulo||"(sem título)";
   const mn=document.createElement("p");mn.className="why";
@@ -641,7 +710,9 @@ function card(r){
   p.textContent="Sinal no CLP: "+(r.viabilidade||"A confirmar via OPC")+" · Responsável: "+([r.area,r.responsavel].filter(Boolean).join(" – ")||"a definir")+
     (r.atualizadoEm?" · Atualizado em "+fmt(r.atualizadoEm)+" por "+(nm(r.atualizadoPor)||r.atualizadoPor||"—"):"");
   el.appendChild(p);
-  el.onclick=()=>edit(r.id);el.onkeydown=e=>{if(e.key==="Enter")edit(r.id)};
+  if(duvOk){const db=document.createElement("button");db.type="button";db.className="btn-ghost btn-mini";db.style.marginTop="10px";db.textContent="Tenho uma dúvida";
+    db.onclick=ev=>{ev.stopPropagation();edit(r.id);setTimeout(openDuvNew,80)};el.appendChild(db)}
+  el.onclick=()=>edit(r.id);el.onkeydown=e=>{if(e.key==="Enter"&&e.target===el)edit(r.id)};
   return el;
 }
 function render(){
@@ -652,11 +723,13 @@ function render(){
   $("#t-mao").textContent=rows.filter(r=>r.decisao==="abrir_mao").length;
   $("#t-ana").textContent=rows.filter(r=>r.decisao==="em_analise"||!r.decisao).length;
   $("#t-pend").textContent=rows.filter(pending).length;
+  $("#t-duv").textContent=rows.filter(r=>duvAbertas(r.id).length).length;
   document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.f===tileF&&tileF!==""));
   const list=$("#list");list.innerHTML="";
   const vis=rows.filter(r=>{
     if(tileF==="pend"&&!pending(r))return false;
-    if(tileF&&tileF!=="pend"&&(r.decisao||"em_analise")!==tileF)return false;
+    if(tileF==="duv"&&!duvAbertas(r.id).length)return false;
+    if(tileF&&tileF!=="pend"&&tileF!=="duv"&&(r.decisao||"em_analise")!==tileF)return false;
     if(fc&&r.categoria!==fc)return false;
     if(fv&&(r.validacao||"Pendente")!==fv)return false;
     if(q&&![r.codigo,r.titulo,r.descricao,r.minimo,r.porqueObr,r.porqueMao].join(" ").toLowerCase().includes(q))return false;
@@ -679,8 +752,9 @@ function closeOv(id){
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
 }
 function closeModal(){dirty=false;closeOv("#overlay");clearForm()}
+function duvDraft(){return [...document.querySelectorAll("#duv-box textarea")].some(t=>t.value.trim())}
 function requestClose(){
-  if(!dirty){closeModal();return}
+  if(!dirty&&!duvDraft()){closeModal();return}
   if(Date.now()-discardArmed<5000){closeModal();return}
   discardArmed=Date.now();toast("Há alterações não salvas. Clique de novo em Cancelar ou × para descartar.");
 }
@@ -708,7 +782,8 @@ function clearForm(){
   sel=null;parentFor=null;loadedRev=null;dirty=false;$("#form").reset();setDec("em_analise");setLocked(false);
   document.querySelectorAll(".f.invalid").forEach(f=>f.classList.remove("invalid"));
   $("#f-mode").textContent="Novo requisito";$("#f-title").textContent="Preencha o requisito";
-  ["#del","#add-comp","#hist","#g-motivo","#f-lock","#f-link","#f-conflict"].forEach(s=>$(s).classList.add("hidden"));
+  ["#del","#add-comp","#hist","#g-motivo","#f-lock","#f-link","#f-conflict","#duv-box","#duv-new","#duv-exists"].forEach(s=>$(s).classList.add("hidden"));
+  $("#duv-texto").value="";$("#duv-list").innerHTML="";duvDrafts={};
   $("#f-lock").textContent="";
   $("#save").classList.remove("hidden");$("#save").textContent="Salvar";$("#cancel").textContent="Cancelar";
   $("#confirm").style.display="none";$("#f-meta").textContent="";$("#c-motivo").value="";$("#descricao").style.height="";render();
@@ -737,7 +812,7 @@ function edit(id){
   const a=[];if(r.criadoEm)a.push("Criado em "+fmt(r.criadoEm)+" por "+who(r.criadoPor));
   if(r.atualizadoEm)a.push("Última atualização em "+fmt(r.atualizadoEm)+" por "+who(r.atualizadoPor));
   $("#f-meta").textContent=a.join(" · ");
-  renderHist(id);render();
+  renderHist(id);renderDuv(id);render();
   if(!$("#overlay").classList.contains("open"))openOv("#overlay",lock?"#close":"#titulo");
   requestAnimationFrame(()=>grow($("#descricao")));setTimeout(()=>grow($("#descricao")),120);
 }
@@ -859,6 +934,134 @@ function renderHist(id){
   });
 }
 
+/* ---------- dúvidas ---------- */
+const DUV_CAMPOS=[["requisito","Requisito inteiro"],["titulo","Título do requisito"],["descricao","Descrição"],["viabilidade","Sinal no CLP"],["minimo","Mínimo aceitável"],["decisao","Classificação"],["porque_obr","Por que é obrigatório"],["impacto","Impacto se não atendido"],["porque_mao","Por que abrimos mão"],["mitigacao","Mitigação"],["dono_risco","Quem assume o risco"],["area","Responsável"],["validacao","Validação"],["outro","Outro"]];
+const DUV_ST={aguardando_ti:["Aguardando TI","c-duv"],respondida:["Respondida","c-duvr"],resolvida:["Resolvida","c-ok"]};
+DUV_CAMPOS.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;$("#duv-campo").appendChild(o)});
+let duvDrafts={};
+const campoLabel=c=>(DUV_CAMPOS.find(x=>x[0]===c)||[c,c])[1];
+const duvDe=id=>duvidas.filter(d=>d.requisito_id===id);
+const duvAbertas=id=>duvidas.filter(d=>d.requisito_id===id&&d.status!=="resolvida");
+const msgsDe=id=>duvMsgs.filter(m=>m.duvida_id===id);
+const naoLida=d=>d.ultima_msg_por&&d.ultima_msg_por!==me.email&&ms(d.ultima_msg_em)>(duvLidas[d.id]||0);
+function minhasNovas(){return duvidas.filter(d=>d.status==="respondida"&&d.criado_por===me.email&&naoLida(d))}
+function renderDuvNews(){
+  const b=$("#duv-news");if(!duvOk){b.classList.add("hidden");return}
+  const n=minhasNovas();
+  if(!n.length){b.classList.add("hidden");return}
+  b.textContent=n.length===1?"Você tem 1 resposta nova em suas dúvidas ("+n[0].codigo+"). Clique para ver.":"Você tem "+n.length+" respostas novas em suas dúvidas. Clique para ver a primeira.";
+  b.classList.remove("hidden");
+  b.onclick=()=>{const d=n[0];if(byId(d.requisito_id))openDuvThread(d.requisito_id,d.id)};
+}
+function openDuvThread(reqId,duvId){
+  edit(reqId);
+  setTimeout(()=>{const t=document.getElementById("thr-"+duvId);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});const ta=t.querySelector("textarea");if(ta)ta.focus()}},150);
+}
+function renderDuv(id){
+  const box=$("#duv-box");
+  if(!duvOk||!id){box.classList.add("hidden");return}
+  box.classList.remove("hidden");
+  const list=$("#duv-list");
+  list.querySelectorAll("textarea[data-d]").forEach(t=>{duvDrafts[t.dataset.d]=t.value});
+  list.innerHTML="";
+  const ds=duvDe(id).sort((a,b)=>{const o=x=>x.status==="aguardando_ti"?0:x.status==="respondida"?1:2;return o(a)-o(b)||(ms(b.ultima_msg_em)||0)-(ms(a.ultima_msg_em)||0)});
+  if(!ds.length){const e=document.createElement("div");e.className="note";e.textContent="Nenhuma dúvida registrada. Se algo não ficou claro, use “Tenho uma dúvida”.";list.appendChild(e);return}
+  const resolvidas=ds.filter(d=>d.status==="resolvida");
+  ds.filter(d=>d.status!=="resolvida").forEach(d=>list.appendChild(threadEl(d)));
+  if(resolvidas.length){
+    const det=document.createElement("details");det.className="hist";det.style.marginTop="12px";
+    const s=document.createElement("summary");s.textContent="Dúvidas resolvidas ("+resolvidas.length+")";det.appendChild(s);
+    resolvidas.forEach(d=>det.appendChild(threadEl(d)));list.appendChild(det);
+  }
+  ds.filter(d=>d.status!=="resolvida"&&naoLida(d)).forEach(d=>{duvLidas[d.id]=Date.now();sb.rpc("marcar_duvida_lida",{p_duvida_id:d.id}).then(()=>{},()=>{})});
+  renderDuvNews();
+}
+function threadEl(d){
+  const t=document.createElement("div");t.className="thread"+(d.status==="resolvida"?" res":"");t.id="thr-"+d.id;
+  const h=document.createElement("div");h.className="thread-h";
+  const st=DUV_ST[d.status]||[d.status,"c-neu"];
+  const s1=document.createElement("strong");s1.textContent="Sobre: "+campoLabel(d.campo);
+  const s2=document.createElement("span");s2.className="chip "+st[1];s2.textContent=st[0];
+  const s3=document.createElement("span");s3.textContent="Aberta por "+(nm(d.criado_por)||d.criado_por)+" em "+fmt(ms(d.criado_em));
+  h.append(s1,s2,s3);t.appendChild(h);
+  msgsDe(d.id).forEach(m=>{
+    const el=document.createElement("div");
+    const ti=pessoas[m.por]&&pessoas[m.por].papel==="admin";
+    el.className="dmsg"+(m.tipo==="evento"?" evt":ti?" ti":"");
+    if(m.tipo==="evento"){el.textContent=(nm(m.por)||m.por)+" · "+m.texto+" · "+fmt(ms(m.em))}
+    else{const w=document.createElement("div");w.className="who";w.textContent=(nm(m.por)||m.por)+(ti?" (TI)":"")+" · "+fmt(ms(m.em));
+      const x=document.createElement("div");x.className="txt";x.textContent=m.texto;el.append(w,x)}
+    t.appendChild(el);
+  });
+  const souAutor=d.criado_por===me.email;
+  const ta=document.createElement("textarea");ta.dataset.d=d.id;ta.value=duvDrafts[d.id]||"";
+  const act=document.createElement("div");act.className="thread-act";
+  const msg=document.createElement("span");msg.className="note";msg.style.margin="0";
+  if(d.status!=="resolvida"){
+    ta.placeholder=souAutor?"Responder ou complementar a dúvida":"Escreva a resposta";
+    const rb=document.createElement("button");rb.type="button";rb.className="btn-primary btn-mini";rb.textContent="Responder";
+    rb.onclick=async()=>{const v=ta.value.trim();if(!v){msg.textContent="Escreva a mensagem.";msg.style.color="var(--destructive)";return}
+      rb.disabled=true;const {error}=await sb.rpc("responder_duvida",{p_duvida_id:d.id,p_texto:v});rb.disabled=false;
+      if(error){msg.textContent=errMsg(error);msg.style.color="var(--destructive)";return}
+      ta.value="";delete duvDrafts[d.id];toast("Mensagem enviada.");await refreshAll()};
+    act.appendChild(rb);
+    if(souAutor){const rs=document.createElement("button");rs.type="button";rs.className="btn-secondary btn-mini";rs.textContent="Marcar como resolvida";
+      rs.onclick=async()=>{rs.disabled=true;const {error}=await sb.rpc("resolver_duvida",{p_duvida_id:d.id});rs.disabled=false;
+        if(error){msg.textContent=errMsg(error);msg.style.color="var(--destructive)";return}toast("Dúvida marcada como resolvida.");await refreshAll()};
+      act.appendChild(rs)}
+    t.append(ta,act);
+  }else if(souAutor){
+    ta.placeholder="Se ainda tem dúvida, escreva aqui e reabra (opcional)";
+    const ro=document.createElement("button");ro.type="button";ro.className="btn-secondary btn-mini";ro.textContent="Reabrir";
+    ro.onclick=async()=>{ro.disabled=true;const {error}=await sb.rpc("reabrir_duvida",{p_duvida_id:d.id,p_texto:ta.value.trim()||null});ro.disabled=false;
+      if(error){msg.textContent=errMsg(error);msg.style.color="var(--destructive)";return}ta.value="";delete duvDrafts[d.id];toast("Dúvida reaberta.");await refreshAll()};
+    act.appendChild(ro);t.append(ta,act);
+  }
+  act.appendChild(msg);
+  ta.addEventListener("input",()=>{msg.textContent=""});
+  return t;
+}
+function openDuvNew(force){
+  if(!sel||!duvOk)return;
+  const ab=duvAbertas(sel);
+  $("#duv-box").classList.remove("hidden");
+  if(ab.length&&!force){$("#duv-exists").classList.remove("hidden");$("#duv-new").classList.add("hidden");$("#duv-exists").scrollIntoView({behavior:"smooth",block:"center"});return}
+  $("#duv-exists").classList.add("hidden");$("#duv-new").classList.remove("hidden");
+  $("#duv-new").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#duv-texto").focus(),200);
+}
+$("#duv-new-btn").onclick=()=>openDuvNew(false);
+$("#duv-force-new").onclick=()=>openDuvNew(true);
+$("#duv-go-open").onclick=()=>{const ab=duvAbertas(sel);$("#duv-exists").classList.add("hidden");if(ab[0]){const t=document.getElementById("thr-"+ab[0].id);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});const ta=t.querySelector("textarea");if(ta)ta.focus()}}};
+$("#duv-cancel").onclick=()=>{$("#duv-new").classList.add("hidden");$("#duv-texto").value="";$('#duv-new .f[data-k="duvtxt"]').classList.remove("invalid")};
+$("#duv-texto").addEventListener("input",()=>$('#duv-new .f[data-k="duvtxt"]').classList.remove("invalid"));
+$("#duv-send").onclick=async()=>{
+  const v=$("#duv-texto").value.trim();
+  if(!v){$('#duv-new .f[data-k="duvtxt"]').classList.add("invalid");return}
+  $("#duv-send").disabled=true;
+  const {error}=await sb.rpc("abrir_duvida",{p_requisito_id:sel,p_campo:$("#duv-campo").value,p_texto:v});
+  $("#duv-send").disabled=false;
+  if(error){toast(errMsg(error));return}
+  $("#duv-texto").value="";$("#duv-new").classList.add("hidden");$("#duv-campo").value="requisito";toast("Dúvida registrada.");await refreshAll();
+};
+function renderDuvAdmin(){
+  const sec=$("#duv-admin");
+  if(!isAdmin()||!duvOk){sec.classList.add("hidden");return}
+  sec.classList.remove("hidden");
+  const ab=duvidas.filter(d=>d.status!=="resolvida").sort((a,b)=>(a.status==="aguardando_ti"?0:1)-(b.status==="aguardando_ti"?0:1)||(ms(b.ultima_msg_em)||0)-(ms(a.ultima_msg_em)||0));
+  const ag=ab.filter(d=>d.status==="aguardando_ti").length;
+  $("#duv-admin-count").textContent=ag+" aguardando você · "+(ab.length-ag)+" aguardando key user";
+  const body=$("#duv-admin-body");body.innerHTML="";
+  if(!ab.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=6;td.textContent="Nenhuma dúvida em aberto.";tr.appendChild(td);body.appendChild(tr);return}
+  ab.forEach(d=>{
+    const tr=document.createElement("tr");const existe=!!byId(d.requisito_id);if(existe){tr.className="duv-row";tr.onclick=()=>openDuvThread(d.requisito_id,d.id)}
+    const add=(t,c)=>{const td=document.createElement("td");if(c)td.className=c;td.textContent=t;tr.appendChild(td);return td};
+    add(d.codigo+(existe?"":" (excluído)"),"nw");add(campoLabel(d.campo));add(nm(d.criado_por)||d.criado_por);
+    add((nm(d.ultima_msg_por)||d.ultima_msg_por||"—")+" · "+fmt(ms(d.ultima_msg_em)),"nw");add(String(d.mensagens||0));
+    const td=document.createElement("td");const c=document.createElement("span");const st=DUV_ST[d.status]||[d.status,"c-neu"];c.className="chip "+st[1];c.textContent=st[0];td.appendChild(c);tr.appendChild(td);
+    body.appendChild(tr);
+  });
+}
+
 /* ---------- término do levantamento ---------- */
 function preconds(){
   const n=rows.length;
@@ -869,7 +1072,8 @@ function preconds(){
     [n>0,"Há requisitos registrados ("+n+")"],
     [ana===0,ana?ana+" requisito(s) ainda em análise":"Todos os requisitos estão classificados"],
     [pend===0,pend?pend+" requisito(s) sem mínimo aceitável, justificativa ou mitigação":"Todos têm mínimo aceitável e justificativa"],
-    [nv===0,nv?nv+" requisito(s) sem validação (Pendente ou Contestado)":"Todos os requisitos estão validados"]
+    [nv===0,nv?nv+" requisito(s) sem validação (Pendente ou Contestado)":"Todos os requisitos estão validados"],
+    [duvidas.filter(d=>d.status!=="resolvida").length===0,(()=>{const k=duvidas.filter(d=>d.status!=="resolvida").length;return k?k+" dúvida(s) em aberto":"Nenhuma dúvida em aberto"})()]
   ];
 }
 function refreshFin(){
@@ -929,7 +1133,7 @@ function saveFile(filename,data,type){
 $("#bk-json").onclick=async()=>{
   await refreshAll();
   const out={geradoEm:new Date().toISOString(),geradoPor:me.email,projeto:"Dosadora de Químicos – Requisitos mínimos aceitáveis",
-    levantamento:ctrl,requisitos:rows,revisoes:revs,acessos,participantes:Object.values(pessoas)};
+    levantamento:ctrl,requisitos:rows,revisoes:revs,acessos,participantes:Object.values(pessoas),duvidas,duvidaMensagens:duvMsgs};
   saveFile("dosadora-requisitos-backup_"+stamp()+".json",JSON.stringify(out,null,2),"application/json");
 };
 $("#bk-csv").onclick=()=>{
